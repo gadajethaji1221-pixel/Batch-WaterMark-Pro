@@ -14,7 +14,9 @@ import {
   Move, 
   Layers,
   Trash2,
-  Plus
+  Plus,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import JSZip from 'jszip';
@@ -46,7 +48,8 @@ function WatermarkPreview({
   watermarkSettings,
   logo,
   logoSettings,
-  onRemove 
+  onRemove,
+  isDarkMode
 }: { 
   image: ImageFile; 
   watermark: Asset | null; 
@@ -54,6 +57,7 @@ function WatermarkPreview({
   logo: Asset | null;
   logoSettings: AssetSettings;
   onRemove: (id: string) => void;
+  isDarkMode: boolean;
   key?: React.Key;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -121,10 +125,15 @@ function WatermarkPreview({
   }, [image.preview, watermark?.preview, watermarkSettings, logo?.preview, logoSettings]);
 
   return (
-    <div className="relative group rounded-[2rem] overflow-hidden bg-zinc-950 border border-zinc-800/50 shadow-2xl transition-all hover:border-zinc-600">
+    <div className={cn(
+      "relative group rounded-[2rem] overflow-hidden shadow-2xl transition-all",
+      isDarkMode 
+        ? "bg-zinc-950 border border-zinc-800/50 hover:border-zinc-600" 
+        : "bg-white border border-zinc-200 hover:border-zinc-300"
+    )}>
       <div className="absolute top-3 left-3 z-10 flex items-center gap-2">
         <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-        <span className="text-[8px] font-mono text-zinc-500 uppercase tracking-[0.2em]">Live Render</span>
+        <span className={cn("text-[8px] font-mono uppercase tracking-[0.2em]", isDarkMode ? "text-zinc-500" : "text-zinc-400")}>Live Render</span>
       </div>
       
       <canvas ref={canvasRef} className="w-full h-auto block" />
@@ -138,13 +147,18 @@ function WatermarkPreview({
         </button>
       </div>
       
-      <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/90 via-black/40 to-transparent">
+      <div className={cn(
+        "absolute bottom-0 left-0 right-0 p-4 transition-colors",
+        isDarkMode 
+          ? "bg-gradient-to-t from-black/90 via-black/40 to-transparent" 
+          : "bg-gradient-to-t from-zinc-100/90 via-zinc-100/40 to-transparent"
+      )}>
         <div className="flex items-center justify-between">
-          <p className="text-[9px] text-zinc-400 truncate font-mono uppercase tracking-[0.2em]">{image.file.name}</p>
+          <p className={cn("text-[9px] truncate font-mono uppercase tracking-[0.2em]", isDarkMode ? "text-zinc-400" : "text-zinc-600")}>{image.file.name}</p>
           <div className="flex gap-1">
-            <div className="w-1 h-1 rounded-full bg-zinc-700" />
-            <div className="w-1 h-1 rounded-full bg-zinc-700" />
-            <div className="w-1 h-1 rounded-full bg-zinc-700" />
+            <div className={cn("w-1 h-1 rounded-full", isDarkMode ? "bg-zinc-700" : "bg-zinc-300")} />
+            <div className={cn("w-1 h-1 rounded-full", isDarkMode ? "bg-zinc-700" : "bg-zinc-300")} />
+            <div className={cn("w-1 h-1 rounded-full", isDarkMode ? "bg-zinc-700" : "bg-zinc-300")} />
           </div>
         </div>
       </div>
@@ -153,6 +167,7 @@ function WatermarkPreview({
 }
 
 export default function App() {
+  const [isDarkMode, setIsDarkMode] = useState(true);
   const [images, setImages] = useState<ImageFile[]>([]);
   const [watermark, setWatermark] = useState<Asset | null>(null);
   const [logo, setLogo] = useState<Asset | null>(null);
@@ -354,25 +369,53 @@ export default function App() {
   const setCurrentSettings = adjustTab === 'watermark' ? setWatermarkSettings : setLogoSettings;
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-zinc-100 font-sans selection:bg-zinc-700">
+    <div className={cn(
+      "min-h-screen font-sans transition-colors duration-300",
+      isDarkMode ? "bg-[#0A0A0A] text-zinc-100 selection:bg-zinc-700" : "bg-zinc-50 text-zinc-900 selection:bg-zinc-200"
+    )}>
       {/* Header */}
-      <header className="h-16 border-b border-zinc-800 flex items-center justify-between px-8 bg-[#0A0A0A]/80 backdrop-blur-xl sticky top-0 z-50">
+      <header className={cn(
+        "h-16 border-b flex items-center justify-between px-8 backdrop-blur-xl sticky top-0 z-50 transition-colors",
+        isDarkMode ? "border-zinc-800 bg-[#0A0A0A]/80" : "border-zinc-200 bg-white/80"
+      )}>
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 bg-white rounded-2xl flex items-center justify-center shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-white/20 shrink-0 transition-transform hover:scale-105 active:scale-95 cursor-default">
-            <Layers className="text-[#0A0A0A]" size={20} strokeWidth={2.5} />
+          <div className={cn(
+            "w-9 h-9 rounded-2xl flex items-center justify-center shadow-[0_8px_30px_rgb(0,0,0,0.12)] border shrink-0 transition-transform hover:scale-105 active:scale-95 cursor-default",
+            isDarkMode ? "bg-white border-white/20" : "bg-black border-black/20"
+          )}>
+            <Layers className={isDarkMode ? "text-[#0A0A0A]" : "text-white"} size={20} strokeWidth={2.5} />
           </div>
-          <h1 className="text-lg font-bold tracking-tight bg-gradient-to-br from-white to-zinc-400 bg-clip-text text-transparent">
+          <h1 className={cn(
+            "text-lg font-bold tracking-tight bg-clip-text text-transparent",
+            isDarkMode ? "bg-gradient-to-br from-white to-zinc-400" : "bg-gradient-to-br from-black to-zinc-600"
+          )}>
             Batch Watermark <span className="text-zinc-500 font-medium italic">Pro</span>
           </h1>
         </div>
         
         <div className="flex items-center gap-4">
-          <nav className="flex bg-zinc-900 p-1 rounded-full border border-zinc-800">
+          <button
+            onClick={() => setIsDarkMode(!isDarkMode)}
+            className={cn(
+              "p-2.5 rounded-full transition-all hover:scale-110 active:scale-95",
+              isDarkMode ? "bg-zinc-900 text-zinc-400 hover:text-white" : "bg-white text-zinc-500 hover:text-black shadow-sm border border-zinc-200"
+            )}
+            title={isDarkMode ? "Switch to Day Mode" : "Switch to Night Mode"}
+          >
+            {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+
+          <nav className={cn(
+            "flex p-1 rounded-full border transition-colors",
+            isDarkMode ? "bg-zinc-900 border-zinc-800" : "bg-white border-zinc-200 shadow-sm"
+          )}>
             <button 
               onClick={() => setActiveTab('upload')}
               className={cn(
                 "px-6 py-1.5 rounded-full text-xs font-medium transition-all",
-                activeTab === 'upload' ? "bg-zinc-100 text-black" : "text-zinc-400 hover:text-zinc-200"
+                activeTab === 'upload' 
+                  ? (isDarkMode ? "bg-zinc-100 text-black" : "bg-black text-white shadow-md") 
+                  : (isDarkMode ? "text-zinc-400 hover:text-zinc-200" : "text-zinc-500 hover:text-zinc-900")
               )}
             >
               Upload
@@ -382,7 +425,9 @@ export default function App() {
               disabled={images.length === 0 || (!watermark && !logo)}
               className={cn(
                 "px-6 py-1.5 rounded-full text-xs font-medium transition-all",
-                activeTab === 'adjust' ? "bg-zinc-100 text-black" : "text-zinc-400 hover:text-zinc-200 disabled:opacity-30 disabled:cursor-not-allowed"
+                activeTab === 'adjust' 
+                  ? (isDarkMode ? "bg-zinc-100 text-black" : "bg-black text-white shadow-md") 
+                  : (isDarkMode ? "text-zinc-400 hover:text-zinc-200 disabled:opacity-30" : "text-zinc-500 hover:text-zinc-900 disabled:opacity-20")
               )}
             >
               Adjust
@@ -392,7 +437,12 @@ export default function App() {
           <button
             onClick={downloadZip}
             disabled={images.length === 0 || (!watermark && !logo) || isProcessing}
-            className="flex items-center gap-2 bg-zinc-100 text-black px-5 py-2 rounded-full text-xs font-bold hover:bg-white transition-all disabled:opacity-20 disabled:cursor-not-allowed"
+            className={cn(
+              "flex items-center gap-2 px-5 py-2 rounded-full text-xs font-bold transition-all disabled:cursor-not-allowed",
+              isDarkMode 
+                ? "bg-zinc-100 text-black hover:bg-white disabled:opacity-20" 
+                : "bg-black text-white hover:bg-zinc-800 disabled:opacity-10 shadow-lg"
+            )}
           >
             {isProcessing ? (
               <div className="w-4 h-4 border-2 border-black/20 border-t-black rounded-full animate-spin" />
@@ -416,30 +466,44 @@ export default function App() {
             >
               {/* Image Upload Section - THE MAIN STAGE */}
               <section className="space-y-8">
-                <div className="flex items-end justify-between border-b border-zinc-800 pb-4">
+                <div className={cn(
+                  "flex items-end justify-between border-b pb-4 transition-colors",
+                  isDarkMode ? "border-zinc-800" : "border-zinc-200"
+                )}>
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-zinc-500 mb-1">
-                      <div className="w-1 h-1 bg-zinc-500 rounded-full" />
+                    <div className={cn(
+                      "flex items-center gap-2 mb-1",
+                      isDarkMode ? "text-zinc-500" : "text-zinc-400"
+                    )}>
+                      <div className={cn("w-1 h-1 rounded-full", isDarkMode ? "bg-zinc-500" : "bg-zinc-400")} />
                       <span className="text-[10px] font-bold uppercase tracking-[0.2em]">Step 01</span>
                     </div>
-                    <h2 className="text-4xl font-light tracking-tight text-white">Base Images</h2>
-                    <p className="text-zinc-500 text-sm font-light">Select up to 30 high-resolution source images for batch processing.</p>
+                    <h2 className={cn(
+                      "text-4xl font-light tracking-tight",
+                      isDarkMode ? "text-white" : "text-black"
+                    )}>Base Images</h2>
+                    <p className={cn("text-sm font-light", isDarkMode ? "text-zinc-500" : "text-zinc-400")}>Select up to 30 high-resolution source images for batch processing.</p>
                   </div>
                   <div className="flex flex-col items-end gap-2">
-                    <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">Capacity Status</span>
-                    <div className="flex items-center gap-2 bg-zinc-900 px-4 py-2 rounded-full border border-zinc-800 shadow-inner">
+                    <span className={cn("text-[10px] font-mono uppercase tracking-widest", isDarkMode ? "text-zinc-500" : "text-zinc-400")}>Capacity Status</span>
+                    <div className={cn(
+                      "flex items-center gap-2 px-4 py-2 rounded-full border shadow-inner transition-colors",
+                      isDarkMode ? "bg-zinc-900 border-zinc-800" : "bg-white border-zinc-200"
+                    )}>
                       <div className="flex gap-1">
                         {[...Array(30)].map((_, i) => (
                           <div 
                             key={i} 
                             className={cn(
                               "w-1.5 h-3 rounded-[1px] transition-colors",
-                              i < images.length ? "bg-zinc-100" : "bg-zinc-800"
+                              i < images.length 
+                                ? (isDarkMode ? "bg-zinc-100" : "bg-black") 
+                                : (isDarkMode ? "bg-zinc-800" : "bg-zinc-100")
                             )} 
                           />
                         ))}
                       </div>
-                      <span className="text-xs font-mono text-zinc-400 ml-2">
+                      <span className={cn("text-xs font-mono ml-2", isDarkMode ? "text-zinc-400" : "text-zinc-500")}>
                         {images.length.toString().padStart(2, '0')}/30
                       </span>
                     </div>
@@ -448,26 +512,37 @@ export default function App() {
 
                 <div 
                   onClick={() => fileInputRef.current?.click()}
-                  className="group relative h-80 border border-zinc-800 rounded-[2rem] flex flex-col items-center justify-center gap-6 hover:border-zinc-600 hover:bg-zinc-900/30 transition-all cursor-pointer overflow-hidden bg-zinc-950/50"
+                  className={cn(
+                    "group relative h-80 border rounded-[2rem] flex flex-col items-center justify-center gap-6 transition-all cursor-pointer overflow-hidden",
+                    isDarkMode 
+                      ? "border-zinc-800 bg-zinc-950/50 hover:border-zinc-600 hover:bg-zinc-900/30" 
+                      : "border-zinc-200 bg-white hover:border-zinc-300 hover:shadow-xl shadow-sm"
+                  )}
                 >
-                  <div className="absolute inset-0 opacity-10 pointer-events-none" 
-                    style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, #333 1px, transparent 0)', backgroundSize: '24px 24px' }} 
+                  <div className={cn(
+                    "absolute inset-0 opacity-10 pointer-events-none transition-opacity",
+                    isDarkMode ? "opacity-10" : "opacity-5"
+                  )} 
+                    style={{ backgroundImage: isDarkMode ? 'radial-gradient(circle at 2px 2px, #333 1px, transparent 0)' : 'radial-gradient(circle at 2px 2px, #000 1px, transparent 0)', backgroundSize: '24px 24px' }} 
                   />
                   
                   <div className="relative">
-                    <div className="w-20 h-20 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center group-hover:scale-110 transition-all duration-500 group-hover:border-zinc-700 shadow-2xl">
-                      <Upload className="text-zinc-400 group-hover:text-zinc-100 transition-colors" size={28} />
+                    <div className={cn(
+                      "w-20 h-20 rounded-full border flex items-center justify-center group-hover:scale-110 transition-all duration-500 shadow-2xl",
+                      isDarkMode ? "bg-zinc-900 border-zinc-800 group-hover:border-zinc-700" : "bg-zinc-50 border-zinc-200 group-hover:border-zinc-300"
+                    )}>
+                      <Upload className={cn("transition-colors", isDarkMode ? "text-zinc-400 group-hover:text-zinc-100" : "text-zinc-500 group-hover:text-black")} size={28} />
                     </div>
                     <motion.div 
                       animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }}
                       transition={{ duration: 4, repeat: Infinity }}
-                      className="absolute -inset-4 border border-zinc-800 rounded-full -z-10"
+                      className={cn("absolute -inset-4 border rounded-full -z-10", isDarkMode ? "border-zinc-800" : "border-zinc-200")}
                     />
                   </div>
 
                   <div className="text-center space-y-2 relative">
-                    <p className="text-lg font-light tracking-wide text-zinc-200">Drop your collection here</p>
-                    <p className="text-[10px] text-zinc-500 uppercase tracking-[0.3em] font-bold">Supported: RAW, JPG, PNG, WEBP</p>
+                    <p className={cn("text-lg font-light tracking-wide", isDarkMode ? "text-zinc-200" : "text-zinc-900")}>Drop your collection here</p>
+                    <p className={cn("text-[10px] uppercase tracking-[0.3em] font-bold", isDarkMode ? "text-zinc-500" : "text-zinc-400")}>Supported: RAW, JPG, PNG, WEBP</p>
                   </div>
                   
                   <input 
@@ -487,7 +562,10 @@ export default function App() {
                       initial={{ opacity: 0, scale: 0.9 }}
                       animate={{ opacity: 1, scale: 1 }}
                       key={img.id} 
-                      className="relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 group bg-zinc-900"
+                      className={cn(
+                        "relative aspect-square rounded-2xl overflow-hidden border group transition-colors",
+                        isDarkMode ? "border-zinc-800 bg-zinc-900" : "border-zinc-200 bg-white"
+                      )}
                     >
                       <img src={img.preview} alt="preview" className="w-full h-full object-cover grayscale-[0.5] group-hover:grayscale-0 transition-all duration-500" />
                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -503,7 +581,12 @@ export default function App() {
                   {images.length < 30 && images.length > 0 && (
                     <button 
                       onClick={() => fileInputRef.current?.click()}
-                      className="aspect-square rounded-2xl border border-dashed border-zinc-800 flex items-center justify-center text-zinc-600 hover:text-zinc-400 hover:border-zinc-600 hover:bg-zinc-900/50 transition-all"
+                      className={cn(
+                        "aspect-square rounded-2xl border border-dashed flex items-center justify-center transition-all",
+                        isDarkMode 
+                          ? "border-zinc-800 text-zinc-600 hover:text-zinc-400 hover:border-zinc-600 hover:bg-zinc-900/50" 
+                          : "border-zinc-200 text-zinc-400 hover:text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50"
+                      )}
                     >
                       <Plus size={24} />
                     </button>
@@ -511,49 +594,60 @@ export default function App() {
                 </div>
               </section>
 
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                 {/* Secondary Assets Header - Small & Compact */}
                 <div className="lg:col-span-3 flex items-center gap-4">
-                   <div className="h-px flex-1 bg-zinc-800" />
-                   <span className="text-[10px] font-bold text-zinc-600 uppercase tracking-[0.4em] whitespace-nowrap">Asset Configuration</span>
-                   <div className="h-px flex-1 bg-zinc-800" />
+                   <div className={cn("h-px flex-1", isDarkMode ? "bg-zinc-800" : "bg-zinc-200")} />
+                   <span className={cn("text-[10px] font-bold uppercase tracking-[0.4em] whitespace-nowrap", isDarkMode ? "text-zinc-600" : "text-zinc-400")}>Asset Configuration</span>
+                   <div className={cn("h-px flex-1", isDarkMode ? "bg-zinc-800" : "bg-zinc-200")} />
                 </div>
 
                 {/* Watermark Upload Section - Compact */}
                 <section className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-medium text-zinc-300">Watermark</h3>
+                    <h3 className={cn("text-sm font-medium", isDarkMode ? "text-zinc-300" : "text-zinc-700")}>Watermark</h3>
                     {watermark && (
-                      <span className="text-[9px] font-mono text-zinc-500 uppercase tracking-widest">Active</span>
+                      <span className={cn("text-[9px] font-mono uppercase tracking-widest", isDarkMode ? "text-zinc-500" : "text-zinc-400")}>Active</span>
                     )}
                   </div>
 
                   <div 
                     onClick={() => watermarkInputRef.current?.click()}
                     className={cn(
-                      "group relative h-40 border border-zinc-800 rounded-2xl flex flex-col items-center justify-center gap-3 transition-all cursor-pointer overflow-hidden bg-zinc-950/30",
-                      watermark ? "border-zinc-700" : "hover:border-zinc-600 hover:bg-zinc-900/50"
+                      "group relative h-40 border rounded-2xl flex flex-col items-center justify-center gap-3 transition-all cursor-pointer overflow-hidden",
+                      isDarkMode 
+                        ? (watermark ? "border-zinc-700 bg-zinc-950/30" : "border-zinc-800 bg-zinc-950/30 hover:border-zinc-600 hover:bg-zinc-900/50") 
+                        : (watermark ? "border-zinc-300 bg-white" : "border-zinc-200 bg-white hover:border-zinc-300 shadow-sm")
                     )}
                   >
                     {watermark ? (
                       <div className="flex flex-col items-center gap-3">
-                        <div className="relative p-4 bg-zinc-900/80 rounded-xl border border-zinc-800 shadow-xl backdrop-blur-sm">
+                        <div className={cn(
+                          "relative p-4 rounded-xl border shadow-xl backdrop-blur-sm",
+                          isDarkMode ? "bg-zinc-900/80 border-zinc-800" : "bg-white border-zinc-100"
+                        )}>
                           <img src={watermark.preview} alt="watermark" className="max-h-16 max-w-full object-contain" />
                           <button 
                             onClick={(e) => { e.stopPropagation(); setWatermark(null); }}
-                            className="absolute -top-2 -right-2 p-1.5 bg-zinc-100 text-black rounded-full hover:bg-white shadow-xl"
+                            className={cn(
+                              "absolute -top-2 -right-2 p-1.5 rounded-full shadow-xl transition-colors",
+                              isDarkMode ? "bg-zinc-100 text-black hover:bg-white" : "bg-black text-white hover:bg-zinc-800"
+                            )}
                           >
                             <X size={12} />
                           </button>
                         </div>
-                        <p className="text-[9px] font-mono text-zinc-600 uppercase tracking-widest truncate max-w-[140px]">{watermark.file.name}</p>
+                        <p className={cn("text-[9px] font-mono uppercase tracking-widest truncate max-w-[140px]", isDarkMode ? "text-zinc-600" : "text-zinc-400")}>{watermark.file.name}</p>
                       </div>
                     ) : (
                       <>
-                        <div className="w-10 h-10 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center group-hover:scale-110 transition-transform">
-                          <ImageIcon className="text-zinc-500" size={18} />
+                        <div className={cn(
+                          "w-10 h-10 rounded-full border flex items-center justify-center group-hover:scale-110 transition-transform",
+                          isDarkMode ? "bg-zinc-900 border-zinc-800" : "bg-zinc-50 border-zinc-200"
+                        )}>
+                          <ImageIcon className={isDarkMode ? "text-zinc-500" : "text-zinc-400"} size={18} />
                         </div>
-                        <p className="text-[10px] font-medium text-zinc-500">Upload Watermark</p>
+                        <p className={cn("text-[10px] font-medium", isDarkMode ? "text-zinc-500" : "text-zinc-400")}>Upload Watermark</p>
                       </>
                     )}
                     <input 
@@ -569,38 +663,49 @@ export default function App() {
                 {/* Logo Upload Section - Compact */}
                 <section className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-medium text-zinc-300">Brand Logo</h3>
+                    <h3 className={cn("text-sm font-medium", isDarkMode ? "text-zinc-300" : "text-zinc-700")}>Brand Logo</h3>
                     {logo && (
-                      <span className="text-[9px] font-mono text-zinc-500 uppercase tracking-widest">Active</span>
+                      <span className={cn("text-[9px] font-mono uppercase tracking-widest", isDarkMode ? "text-zinc-500" : "text-zinc-400")}>Active</span>
                     )}
                   </div>
 
                   <div 
                     onClick={() => logoInputRef.current?.click()}
                     className={cn(
-                      "group relative h-40 border border-zinc-800 rounded-2xl flex flex-col items-center justify-center gap-3 transition-all cursor-pointer overflow-hidden bg-zinc-950/30",
-                      logo ? "border-zinc-700" : "hover:border-zinc-600 hover:bg-zinc-900/50"
+                      "group relative h-40 border rounded-2xl flex flex-col items-center justify-center gap-3 transition-all cursor-pointer overflow-hidden",
+                      isDarkMode 
+                        ? (logo ? "border-zinc-700 bg-zinc-950/30" : "border-zinc-800 bg-zinc-950/30 hover:border-zinc-600 hover:bg-zinc-900/50") 
+                        : (logo ? "border-zinc-300 bg-white" : "border-zinc-200 bg-white hover:border-zinc-300 shadow-sm")
                     )}
                   >
                     {logo ? (
                       <div className="flex flex-col items-center gap-3">
-                        <div className="relative p-4 bg-zinc-900/80 rounded-xl border border-zinc-800 shadow-xl backdrop-blur-sm">
+                        <div className={cn(
+                          "relative p-4 rounded-xl border shadow-xl backdrop-blur-sm",
+                          isDarkMode ? "bg-zinc-900/80 border-zinc-800" : "bg-white border-zinc-100"
+                        )}>
                           <img src={logo.preview} alt="logo" className="max-h-16 max-w-full object-contain" />
                           <button 
                             onClick={(e) => { e.stopPropagation(); setLogo(null); }}
-                            className="absolute -top-2 -right-2 p-1.5 bg-zinc-100 text-black rounded-full hover:bg-white shadow-xl"
+                            className={cn(
+                              "absolute -top-2 -right-2 p-1.5 rounded-full shadow-xl transition-colors",
+                              isDarkMode ? "bg-zinc-100 text-black hover:bg-white" : "bg-black text-white hover:bg-zinc-800"
+                            )}
                           >
                             <X size={12} />
                           </button>
                         </div>
-                        <p className="text-[9px] font-mono text-zinc-600 uppercase tracking-widest truncate max-w-[140px]">{logo.file.name}</p>
+                        <p className={cn("text-[9px] font-mono uppercase tracking-widest truncate max-w-[140px]", isDarkMode ? "text-zinc-600" : "text-zinc-400")}>{logo.file.name}</p>
                       </div>
                     ) : (
                       <>
-                        <div className="w-10 h-10 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center group-hover:scale-110 transition-transform">
-                          <ImageIcon className="text-zinc-500" size={18} />
+                        <div className={cn(
+                          "w-10 h-10 rounded-full border flex items-center justify-center group-hover:scale-110 transition-transform",
+                          isDarkMode ? "bg-zinc-900 border-zinc-800" : "bg-zinc-50 border-zinc-200"
+                        )}>
+                          <ImageIcon className={isDarkMode ? "text-zinc-500" : "text-zinc-400"} size={18} />
                         </div>
-                        <p className="text-[10px] font-medium text-zinc-500">Upload Logo</p>
+                        <p className={cn("text-[10px] font-medium", isDarkMode ? "text-zinc-500" : "text-zinc-400")}>Upload Logo</p>
                       </>
                     )}
                     <input 
@@ -621,20 +726,26 @@ export default function App() {
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.95 }}
-                        className="p-6 bg-zinc-100 rounded-[2rem] flex flex-col gap-4 shadow-2xl"
+                        className={cn(
+                          "p-6 rounded-[2rem] flex flex-col gap-4 shadow-2xl transition-colors",
+                          isDarkMode ? "bg-zinc-100" : "bg-black"
+                        )}
                       >
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-black flex items-center justify-center">
-                            <Settings2 className="text-white" size={18} />
+                          <div className={cn("w-10 h-10 rounded-full flex items-center justify-center", isDarkMode ? "bg-black" : "bg-white")}>
+                            <Settings2 className={isDarkMode ? "text-white" : "text-black"} size={18} />
                           </div>
                           <div>
-                            <p className="text-xs font-bold text-black uppercase tracking-wider">Ready for Tuning</p>
-                            <p className="text-[10px] text-zinc-600">Assets loaded successfully.</p>
+                            <p className={cn("text-xs font-bold uppercase tracking-wider", isDarkMode ? "text-black" : "text-white")}>Ready for Tuning</p>
+                            <p className={isDarkMode ? "text-zinc-600 text-[10px]" : "text-zinc-400 text-[10px]"}>Assets loaded successfully.</p>
                           </div>
                         </div>
                         <button 
                           onClick={() => setActiveTab('adjust')}
-                          className="w-full py-3 bg-black text-white rounded-2xl text-xs font-bold hover:bg-zinc-800 transition-all flex items-center justify-center gap-2"
+                          className={cn(
+                            "w-full py-3 rounded-2xl text-xs font-bold transition-all flex items-center justify-center gap-2",
+                            isDarkMode ? "bg-black text-white hover:bg-zinc-800" : "bg-white text-black hover:bg-zinc-100"
+                          )}
                         >
                           Continue to Adjust
                           <Plus size={14} className="rotate-45" />
@@ -658,13 +769,18 @@ export default function App() {
               <aside className="w-full lg:w-80 space-y-8 shrink-0">
                 <div className="space-y-2">
                   <span className="text-[10px] font-bold text-zinc-600 uppercase tracking-[0.4em]">Control Panel</span>
-                  <div className="flex bg-zinc-900 p-1.5 rounded-2xl border border-zinc-800 shadow-inner">
+                  <div className={cn(
+                    "flex p-1.5 rounded-2xl border shadow-inner transition-colors",
+                    isDarkMode ? "bg-zinc-900 border-zinc-800" : "bg-zinc-100/50 border-zinc-200"
+                  )}>
                     <button 
                       onClick={() => setAdjustTab('watermark')}
                       disabled={!watermark}
                       className={cn(
                         "flex-1 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all",
-                        adjustTab === 'watermark' ? "bg-zinc-100 text-black shadow-xl" : "text-zinc-500 hover:text-zinc-300 disabled:opacity-20"
+                        adjustTab === 'watermark' 
+                          ? (isDarkMode ? "bg-zinc-100 text-black shadow-xl" : "bg-black text-white shadow-lg") 
+                          : (isDarkMode ? "text-zinc-500 hover:text-zinc-300 disabled:opacity-20" : "text-zinc-400 hover:text-zinc-600 disabled:opacity-10")
                       )}
                     >
                       Watermark
@@ -674,7 +790,9 @@ export default function App() {
                       disabled={!logo}
                       className={cn(
                         "flex-1 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all",
-                        adjustTab === 'logo' ? "bg-zinc-100 text-black shadow-xl" : "text-zinc-500 hover:text-zinc-300 disabled:opacity-20"
+                        adjustTab === 'logo' 
+                          ? (isDarkMode ? "bg-zinc-100 text-black shadow-xl" : "bg-black text-white shadow-lg") 
+                          : (isDarkMode ? "text-zinc-500 hover:text-zinc-300 disabled:opacity-20" : "text-zinc-400 hover:text-zinc-600 disabled:opacity-10")
                       )}
                     >
                       Logo
@@ -682,15 +800,21 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="space-y-8 bg-zinc-900/40 p-8 rounded-[2.5rem] border border-zinc-800/50 backdrop-blur-sm">
+                <div className={cn(
+                  "space-y-8 p-8 rounded-[2.5rem] border backdrop-blur-sm transition-colors",
+                  isDarkMode ? "bg-zinc-900/40 border-zinc-800/50" : "bg-white border-zinc-200 shadow-sm"
+                )}>
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-zinc-400">
+                    <div className={cn("flex items-center gap-2", isDarkMode ? "text-zinc-400" : "text-zinc-500")}>
                       <Move size={16} />
                       <span className="text-[10px] font-bold uppercase tracking-widest">Position</span>
                     </div>
                     <button 
                       onClick={resetSettings}
-                      className="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-500 hover:text-zinc-100 hover:bg-zinc-700 transition-all"
+                      className={cn(
+                        "w-8 h-8 rounded-full flex items-center justify-center transition-all",
+                        isDarkMode ? "bg-zinc-800 text-zinc-500 hover:text-zinc-100 hover:bg-zinc-700" : "bg-zinc-100 text-zinc-400 hover:text-black hover:bg-zinc-200"
+                      )}
                     >
                       <Trash2 size={12} />
                     </button>
@@ -698,13 +822,13 @@ export default function App() {
                   
                   <div className="space-y-8">
                     <div className="space-y-4">
-                      <div className="flex justify-between text-[10px] font-mono text-zinc-500 uppercase tracking-widest">
+                      <div className={cn("flex justify-between text-[10px] font-mono uppercase tracking-widest", isDarkMode ? "text-zinc-500" : "text-zinc-400")}>
                         <span>Horizontal</span>
-                        <span className="text-zinc-300">{currentSettings.x}%</span>
+                        <span className={isDarkMode ? "text-zinc-300" : "text-zinc-900"}>{currentSettings.x}%</span>
                       </div>
-                      <div className="relative h-1 bg-zinc-800 rounded-full">
+                      <div className={cn("relative h-1 rounded-full", isDarkMode ? "bg-zinc-800" : "bg-zinc-100")}>
                         <motion.div 
-                          className="absolute h-full bg-zinc-100 rounded-full"
+                          className={cn("absolute h-full rounded-full", isDarkMode ? "bg-zinc-100" : "bg-black")}
                           animate={{ width: `${currentSettings.x}%` }}
                         />
                         <input 
@@ -718,13 +842,13 @@ export default function App() {
                     </div>
 
                     <div className="space-y-4">
-                      <div className="flex justify-between text-[10px] font-mono text-zinc-500 uppercase tracking-widest">
+                      <div className={cn("flex justify-between text-[10px] font-mono uppercase tracking-widest", isDarkMode ? "text-zinc-500" : "text-zinc-400")}>
                         <span>Vertical</span>
-                        <span className="text-zinc-300">{currentSettings.y}%</span>
+                        <span className={isDarkMode ? "text-zinc-300" : "text-zinc-900"}>{currentSettings.y}%</span>
                       </div>
-                      <div className="relative h-1 bg-zinc-800 rounded-full">
+                      <div className={cn("relative h-1 rounded-full", isDarkMode ? "bg-zinc-800" : "bg-zinc-100")}>
                         <motion.div 
-                          className="absolute h-full bg-zinc-100 rounded-full"
+                          className={cn("absolute h-full rounded-full", isDarkMode ? "bg-zinc-100" : "bg-black")}
                           animate={{ width: `${currentSettings.y}%` }}
                         />
                         <input 
@@ -739,21 +863,24 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="space-y-8 bg-zinc-900/40 p-8 rounded-[2.5rem] border border-zinc-800/50 backdrop-blur-sm">
-                  <div className="flex items-center gap-2 text-zinc-400">
+                <div className={cn(
+                  "space-y-8 p-8 rounded-[2.5rem] border backdrop-blur-sm transition-colors",
+                  isDarkMode ? "bg-zinc-900/40 border-zinc-800/50" : "bg-white border-zinc-200 shadow-sm"
+                )}>
+                  <div className={cn("flex items-center gap-2", isDarkMode ? "text-zinc-400" : "text-zinc-500")}>
                     <Maximize2 size={16} />
                     <span className="text-[10px] font-bold uppercase tracking-widest">Appearance</span>
                   </div>
 
                   <div className="space-y-8">
                     <div className="space-y-4">
-                      <div className="flex justify-between text-[10px] font-mono text-zinc-500 uppercase tracking-widest">
+                      <div className={cn("flex justify-between text-[10px] font-mono uppercase tracking-widest", isDarkMode ? "text-zinc-500" : "text-zinc-400")}>
                         <span>Scale</span>
-                        <span className="text-zinc-300">{Math.round(currentSettings.scale * 100)}%</span>
+                        <span className={isDarkMode ? "text-zinc-300" : "text-zinc-900"}>{Math.round(currentSettings.scale * 100)}%</span>
                       </div>
-                      <div className="relative h-1 bg-zinc-800 rounded-full">
+                      <div className={cn("relative h-1 rounded-full", isDarkMode ? "bg-zinc-800" : "bg-zinc-100")}>
                         <motion.div 
-                          className="absolute h-full bg-zinc-100 rounded-full"
+                          className={cn("absolute h-full rounded-full", isDarkMode ? "bg-zinc-100" : "bg-black")}
                           animate={{ width: `${(currentSettings.scale * 100) / 2}%` }}
                         />
                         <input 
@@ -767,13 +894,13 @@ export default function App() {
                     </div>
 
                     <div className="space-y-4">
-                      <div className="flex justify-between text-[10px] font-mono text-zinc-500 uppercase tracking-widest">
+                      <div className={cn("flex justify-between text-[10px] font-mono uppercase tracking-widest", isDarkMode ? "text-zinc-500" : "text-zinc-400")}>
                         <span>Opacity</span>
-                        <span className="text-zinc-300">{Math.round(currentSettings.opacity * 100)}%</span>
+                        <span className={isDarkMode ? "text-zinc-300" : "text-zinc-900"}>{Math.round(currentSettings.opacity * 100)}%</span>
                       </div>
-                      <div className="relative h-1 bg-zinc-800 rounded-full">
+                      <div className={cn("relative h-1 rounded-full", isDarkMode ? "bg-zinc-800" : "bg-zinc-100")}>
                         <motion.div 
-                          className="absolute h-full bg-zinc-100 rounded-full"
+                          className={cn("absolute h-full rounded-full", isDarkMode ? "bg-zinc-100" : "bg-black")}
                           animate={{ width: `${currentSettings.opacity * 100}%` }}
                         />
                         <input 
@@ -788,10 +915,13 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="p-6 bg-zinc-900/20 border border-zinc-800/30 rounded-3xl">
+                <div className={cn(
+                  "p-6 border rounded-3xl transition-colors",
+                  isDarkMode ? "bg-zinc-900/20 border-zinc-800/30" : "bg-white border-zinc-100 shadow-sm"
+                )}>
                    <div className="flex gap-3">
-                     <div className="w-1 h-1 rounded-full bg-zinc-700 mt-1.5" />
-                     <p className="text-[9px] text-zinc-500 leading-relaxed uppercase tracking-[0.2em]">
+                     <div className={cn("w-1 h-1 rounded-full mt-1.5", isDarkMode ? "bg-zinc-700" : "bg-zinc-300")} />
+                     <p className={cn("text-[9px] leading-relaxed uppercase tracking-[0.2em]", isDarkMode ? "text-zinc-500" : "text-zinc-400")}>
                        All changes are applied in real-time to the batch preview on the right.
                      </p>
                    </div>
@@ -802,8 +932,11 @@ export default function App() {
               <div className="flex-1 space-y-6">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <h3 className="text-lg font-light tracking-tight">Batch Preview</h3>
-                    <span className="text-[10px] font-mono text-zinc-600 bg-zinc-900 px-3 py-1 rounded-full border border-zinc-800">
+                    <h3 className={cn("text-lg font-light tracking-tight", isDarkMode ? "text-white" : "text-black")}>Batch Preview</h3>
+                    <span className={cn(
+                      "text-[10px] font-mono px-3 py-1 rounded-full border transition-colors",
+                      isDarkMode ? "text-zinc-600 bg-zinc-900 border-zinc-800" : "text-zinc-500 bg-white border-zinc-100 shadow-sm"
+                    )}>
                       {images.length} UNITS
                     </span>
                   </div>
@@ -819,6 +952,7 @@ export default function App() {
                       logo={logo}
                       logoSettings={logoSettings}
                       onRemove={removeImage} 
+                      isDarkMode={isDarkMode}
                     />
                   ))}
                 </div>
@@ -847,18 +981,21 @@ export default function App() {
       </section>
 
       {/* Footer */}
-      <footer className="mt-20 border-t border-zinc-900 py-16 px-8 max-w-[1600px] mx-auto">
+      <footer className={cn(
+        "mt-20 border-t py-16 px-8 max-w-[1600px] mx-auto transition-colors",
+        isDarkMode ? "border-zinc-900" : "border-zinc-200"
+      )}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
           <div className="space-y-4">
-            <h3 className="text-zinc-100 font-bold text-sm uppercase tracking-widest">About Pro</h3>
-            <p className="text-zinc-500 text-xs leading-relaxed max-w-xs">
+            <h3 className={cn("font-bold text-sm uppercase tracking-widest", isDarkMode ? "text-zinc-100" : "text-zinc-900")}>About Pro</h3>
+            <p className={cn("text-xs leading-relaxed max-w-xs", isDarkMode ? "text-zinc-500" : "text-zinc-400")}>
               Batch Watermark Pro is a premium browser-based utility designed for photographers, 
               content creators, and brands to protect their visual assets at scale.
             </p>
           </div>
           <div className="space-y-4">
-            <h3 className="text-zinc-100 font-bold text-sm uppercase tracking-widest">Features</h3>
-            <ul className="text-zinc-500 text-xs space-y-2">
+            <h3 className={cn("font-bold text-sm uppercase tracking-widest", isDarkMode ? "text-zinc-100" : "text-zinc-900")}>Features</h3>
+            <ul className={cn("text-xs space-y-2", isDarkMode ? "text-zinc-500" : "text-zinc-400")}>
               <li>&bull; Bulk Watermark Adder</li>
               <li>&bull; Logo & Text Support</li>
               <li>&bull; Real-time GPU Rendering</li>
@@ -866,20 +1003,23 @@ export default function App() {
             </ul>
           </div>
           <div className="space-y-4">
-            <h3 className="text-zinc-100 font-bold text-sm uppercase tracking-widest">Support</h3>
-            <p className="text-zinc-500 text-xs leading-relaxed">
+            <h3 className={cn("font-bold text-sm uppercase tracking-widest", isDarkMode ? "text-zinc-100" : "text-zinc-900")}>Support</h3>
+            <p className={cn("text-xs leading-relaxed", isDarkMode ? "text-zinc-500" : "text-zinc-400")}>
               For enterprise features or custom integrations, contact our support team. 
               Built for precision and speed.
             </p>
           </div>
         </div>
-        <div className="pt-8 border-t border-zinc-900 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className={cn(
+          "pt-8 border-t flex flex-col md:flex-row items-center justify-between gap-4 transition-colors",
+          isDarkMode ? "border-zinc-900" : "border-zinc-200"
+        )}>
           <p className="text-zinc-600 text-[10px] font-mono uppercase tracking-[0.2em]">
             &copy; 2026 Batch Watermark Pro &bull; Secure Browser-Based Watermarking
           </p>
           <div className="flex gap-6 text-zinc-600 text-[10px] font-mono uppercase tracking-[0.2em]">
-            <span className="hover:text-zinc-400 cursor-pointer transition-colors">Privacy Policy</span>
-            <span className="hover:text-zinc-400 cursor-pointer transition-colors">Terms of Service</span>
+            <span className={cn("cursor-pointer transition-colors", isDarkMode ? "hover:text-zinc-400" : "hover:text-zinc-900")}>Privacy Policy</span>
+            <span className={cn("cursor-pointer transition-colors", isDarkMode ? "hover:text-zinc-400" : "hover:text-zinc-900")}>Terms of Service</span>
           </div>
         </div>
       </footer>
