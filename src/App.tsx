@@ -828,11 +828,60 @@ export default function App() {
         </AnimatePresence>
       </main>
 
-      {/* Footer */}
-      <footer className="mt-20 border-t border-zinc-900 p-12 text-center">
-        <p className="text-zinc-600 text-[10px] font-mono uppercase tracking-[0.2em]">
-          Built with Precision &bull; Batch Watermark Pro &bull; 2026
+      {/* SEO Section - Hidden from UI but visible to search engines */}
+      <section className="sr-only" aria-hidden="true">
+        <h2>Free Online Batch Watermark Adder</h2>
+        <p>
+          Protect your copyright images with our free online bulk watermarking tool. 
+          Batch Watermark Pro allows you to add logos and text to up to 30 images at once. 
+          Our tool is the fastest batch watermark photos online solution because all processing happens in your browser. 
+          No images are uploaded to any server, making it 100% secure and private.
         </p>
+        <ul>
+          <li>Add watermark to multiple photos online for free</li>
+          <li>Fast bulk image watermarking with real-time preview</li>
+          <li>High-resolution export in ZIP format</li>
+          <li>No sign-up or installation required</li>
+          <li>Browser-based local processing for maximum security</li>
+        </ul>
+      </section>
+
+      {/* Footer */}
+      <footer className="mt-20 border-t border-zinc-900 py-16 px-8 max-w-[1600px] mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
+          <div className="space-y-4">
+            <h3 className="text-zinc-100 font-bold text-sm uppercase tracking-widest">About Pro</h3>
+            <p className="text-zinc-500 text-xs leading-relaxed max-w-xs">
+              Batch Watermark Pro is a premium browser-based utility designed for photographers, 
+              content creators, and brands to protect their visual assets at scale.
+            </p>
+          </div>
+          <div className="space-y-4">
+            <h3 className="text-zinc-100 font-bold text-sm uppercase tracking-widest">Features</h3>
+            <ul className="text-zinc-500 text-xs space-y-2">
+              <li>&bull; Bulk Watermark Adder</li>
+              <li>&bull; Logo & Text Support</li>
+              <li>&bull; Real-time GPU Rendering</li>
+              <li>&bull; 100% Client-Side Privacy</li>
+            </ul>
+          </div>
+          <div className="space-y-4">
+            <h3 className="text-zinc-100 font-bold text-sm uppercase tracking-widest">Support</h3>
+            <p className="text-zinc-500 text-xs leading-relaxed">
+              For enterprise features or custom integrations, contact our support team. 
+              Built for precision and speed.
+            </p>
+          </div>
+        </div>
+        <div className="pt-8 border-t border-zinc-900 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-zinc-600 text-[10px] font-mono uppercase tracking-[0.2em]">
+            &copy; 2026 Batch Watermark Pro &bull; Secure Browser-Based Watermarking
+          </p>
+          <div className="flex gap-6 text-zinc-600 text-[10px] font-mono uppercase tracking-[0.2em]">
+            <span className="hover:text-zinc-400 cursor-pointer transition-colors">Privacy Policy</span>
+            <span className="hover:text-zinc-400 cursor-pointer transition-colors">Terms of Service</span>
+          </div>
+        </div>
       </footer>
     </div>
   );
